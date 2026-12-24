@@ -46,6 +46,7 @@
       width: 100%;
       height: 100%;
       display: block;
+      touch-action: manipulation;
     }
 
     .vignette {
@@ -192,6 +193,7 @@
       border-radius: 999px;
       cursor: pointer;
       transition: background .25s, border-color .25s, transform .2s, box-shadow .25s;
+      touch-action: manipulation;
     }
 
     .pill:hover {
@@ -331,6 +333,7 @@
       let branchPoints = [];
       let pulse = 0, lastTime = 0, flowTime = 0, combo = 0, comboTimer = 0;
       let pointerParallaxX = 0, pointerParallaxY = 0, targetParallaxX = 0, targetParallaxY = 0;
+      let lastCanvasTap = 0;
 
       const APPLE_COLORS = ['#ff625f', '#e94b52', '#ff7b69', '#d93643', '#ff8e72'];
       const PALETTE = ['#ffd76a', '#ffb06a', '#ff6b6b', '#e94b52', '#8ee6a0', '#ffe8bd', '#d89b65'];
@@ -342,17 +345,14 @@
         const c = Math.cos(t);
         const s = Math.sin(t);
 
-        // 两侧上部略鼓，下半部保持饱满
         const width = 14.9 * s * (1.015 + 0.045 * c - 0.018 * c * c);
         const x = width;
 
         let y = -11.2 * c;
 
-        // 顶部苹果蒂窝，不要太深
         const topDent = 1.75 * Math.exp(-Math.pow(s / 0.38, 2));
         y += topDent;
 
-        // 底部不要尖，改成圆钝、略微压扁的弧
         if (c < 0) {
           const bottom = -c;
           y -= 1.25 * Math.pow(bottom, 3.2);
@@ -431,7 +431,6 @@
       function makeBranchPoints() {
         const points = [];
 
-        // 果柄光点
         for (let i = 0; i < 34; i++) {
           const u = i / 33;
           points.push({
@@ -445,7 +444,6 @@
           });
         }
 
-        // 右侧枝条
         for (let i = 0; i < 28; i++) {
           const u = i / 27;
           points.push({
@@ -459,7 +457,6 @@
           });
         }
 
-        // 左短枝
         for (let i = 0; i < 18; i++) {
           const u = i / 17;
           points.push({
@@ -473,7 +470,6 @@
           });
         }
 
-        // 右叶光点
         const rx = 7.25, ry = -14.75, angle = -.24;
         for (let i = 0; i < 54; i++) {
           const a = rand(0, Math.PI * 2);
@@ -494,7 +490,6 @@
           });
         }
 
-        // 左叶光点
         const lx0 = -2.35, ly0 = -13.75, la = .48;
         for (let i = 0; i < 38; i++) {
           const a = rand(0, Math.PI * 2);
@@ -538,7 +533,6 @@
 
         branchPoints = makeBranchPoints();
 
-        // 流动的苹果代替尖锐光条，速度更慢
         runners = Array.from({ length: 5 }, (_, i) => ({
           f: i / 5 + rand(-.04, .04),
           speed: rand(.000045, .000085),
@@ -560,7 +554,6 @@
         }));
       }
 
-      // 小苹果：果实、果柄、两片叶子
       function drawAppleShape(s, fillStyle = '#e94b52', alpha = 1) {
         ctx.save();
         ctx.globalAlpha *= alpha;
@@ -717,7 +710,6 @@
           }
         }
 
-        // 大苹果身体：更大、更实的小苹果
         for (const p of applePoints) {
           if (!reduced) p.f += p.speed * dt;
 
@@ -752,7 +744,6 @@
           ctx.restore();
         }
 
-        // 拐弯处改成缓慢移动的小苹果
         for (const r of runners) {
           if (!reduced) r.f += r.speed * dt;
 
@@ -769,7 +760,6 @@
           ctx.restore();
         }
 
-        // 果柄、枝条、叶子仍用光点
         drawBranchLightPoints(scaleX, breath, pulse, ox, oy);
 
         for (let i = bursts.length - 1; i >= 0; i--) {
@@ -834,7 +824,16 @@
         requestAnimationFrame(frame);
       }
 
+      // 空白区域点击：双击只算一次，不重复触发音乐
       canvas.addEventListener('pointerdown', e => {
+        const now = performance.now();
+
+        if (now - lastCanvasTap < 350) {
+          return;
+        }
+
+        lastCanvasTap = now;
+
         combo = comboTimer > 0 ? Math.min(combo + 1, 5) : 1;
         comboTimer = 1.6;
         pulse = Math.min(1, .55 + combo * .12);
@@ -844,6 +843,11 @@
           musicTouched = true;
           if (!musicOn) playMusic();
         }
+      });
+
+      // 阻止浏览器双击缩放等默认行为
+      canvas.addEventListener('dblclick', e => {
+        e.preventDefault();
       });
 
       window.addEventListener('pointermove', e => {
@@ -926,6 +930,17 @@
 
         if (musicOn) pauseMusic();
         else playMusic();
+      });
+
+      // 防止某些浏览器在音频状态变化时和按钮状态不同步
+      bgm.addEventListener('play', () => {
+        musicOn = true;
+        setMusicUI(true);
+      });
+
+      bgm.addEventListener('pause', () => {
+        musicOn = false;
+        setMusicUI(false);
       });
 
       window.addEventListener('resize', resize);
