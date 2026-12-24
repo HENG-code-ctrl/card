@@ -1,316 +1,769 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0410">
   <title>平安夜快乐 · Merry Christmas Eve</title>
   <style>
+    :root {
+      --gold: #f7d488;
+      --rose: #ff8fb1;
+      --ink: #0b0410;
+    }
+
     * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
       margin: 0;
       padding: 0;
-      box-sizing: border-box;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--ink);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+      color: #fff;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
     }
 
     body {
-      min-height: 100vh;
-      overflow: hidden;
-      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
       background:
-        radial-gradient(circle at 50% 35%, rgba(110, 48, 95, 0.65), transparent 42%),
-        radial-gradient(circle at 50% 100%, rgba(40, 30, 95, 0.8), transparent 55%),
-        linear-gradient(180deg, #090713 0%, #12081f 55%, #05040b 100%);
-      color: #fff;
+        radial-gradient(ellipse 70% 60% at 50% 48%, rgba(120, 22, 62, .36) 0%, rgba(58, 12, 48, .20) 45%, transparent 75%),
+        radial-gradient(ellipse 90% 80% at 50% 100%, rgba(40, 10, 56, .55) 0%, transparent 70%),
+        #0b0410;
     }
 
-    canvas {
+    #scene {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 1;
+      display: block;
     }
 
-    .content {
-      position: relative;
-      z-index: 2;
-      min-height: 100vh;
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse 85% 85% at 50% 50%, transparent 45%, rgba(5, 2, 9, .62) 100%);
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      padding: 32px 24px;
       pointer-events: none;
+      padding: 24px 20px calc(76px + env(safe-area-inset-bottom));
     }
 
-    .year {
-      font-size: clamp(12px, 2.4vw, 16px);
-      letter-spacing: 5px;
-      color: #e9d79a;
-      margin-bottom: 18px;
-      opacity: 0.9;
+    .top-badge {
+      position: fixed;
+      top: calc(18px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      letter-spacing: .34em;
+      color: rgba(247, 212, 136, .62);
+      white-space: nowrap;
+      text-transform: uppercase;
+      animation: fadeIn 1.6s .2s both;
+    }
+
+    .content {
+      text-align: center;
+      max-width: 92vw;
+      transform: translateY(-2%);
+    }
+
+    .ornament {
+      font-size: 13px;
+      letter-spacing: .55em;
+      color: var(--gold);
+      opacity: .75;
+      margin-bottom: clamp(14px, 3vh, 28px);
+      animation: fadeIn 1.4s .35s both;
     }
 
     .title {
-      font-size: clamp(42px, 9vw, 82px);
+      margin: 0;
       font-weight: 800;
-      letter-spacing: 6px;
-      background: linear-gradient(180deg, #ffffff 0%, #f7d8ff 48%, #d8a7ff 100%);
+      letter-spacing: .12em;
+      font-size: clamp(2.15rem, 8.6vw, 4.6rem);
+      line-height: 1.2;
+      background: linear-gradient(180deg, #fffdf8 8%, #ffe4ee 48%, #ffb3cc 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 0 18px rgba(231, 164, 255, 0.75));
-      margin: 12px 0 26px;
+      filter: drop-shadow(0 0 16px rgba(255, 120, 175, .55)) drop-shadow(0 0 42px rgba(255, 90, 150, .28));
+      animation: rise 1.5s .45s cubic-bezier(.2, .8, .25, 1) both, titleGlow 4.5s 2s ease-in-out infinite;
     }
 
     .divider {
-      width: min(330px, 70vw);
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255, 224, 150, 0.9), transparent);
-      margin-bottom: 26px;
-      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: clamp(18px, 3.4vh, 32px) auto clamp(16px, 3vh, 28px);
+      width: min(220px, 56vw);
+      animation: fadeIn 1.4s .8s both;
     }
 
-    .divider::after {
-      content: "✦";
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      color: #ffe6a1;
+    .divider span {
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, transparent, rgba(247, 212, 136, .65), transparent);
+    }
+
+    .divider i {
+      font-style: normal;
       font-size: 14px;
-      background: #12081f;
-      padding: 0 8px;
+      color: var(--gold);
+      text-shadow: 0 0 12px rgba(247, 212, 136, .8);
     }
 
     .wish {
-      max-width: 620px;
-      min-height: 76px;
-      font-size: clamp(17px, 3.5vw, 24px);
-      line-height: 2;
-      letter-spacing: 2px;
-      color: #f2e8f7;
-      text-shadow: 0 0 14px rgba(255, 205, 255, 0.45);
-      transition: opacity 0.45s ease, transform 0.45s ease;
+      margin: 0;
+      font-size: clamp(.88rem, 3.2vw, 1.12rem);
+      font-weight: 300;
+      letter-spacing: .18em;
+      line-height: 2.1;
+      color: rgba(255, 240, 246, .86);
+      text-shadow: 0 2px 18px rgba(0, 0, 0, .6);
+      transition: opacity .38s ease, transform .38s ease;
     }
 
-    .english {
-      margin-top: 24px;
-      color: #e8d18b;
-      letter-spacing: 5px;
-      font-size: clamp(13px, 2.6vw, 18px);
-      font-weight: 700;
+    .wish.switching {
+      opacity: 0;
+      transform: translateY(6px);
     }
 
-    .buttons {
-      margin-top: 42px;
+    .wish-1 {
+      animation: fadeIn 1.4s 1s both;
+    }
+
+    .wish-2 {
+      animation: fadeIn 1.4s 1.22s both;
+    }
+
+    .en {
+      margin: clamp(24px, 4.4vh, 42px) 0 0;
+      font-size: clamp(.68rem, 2.4vw, .86rem);
+      font-weight: 600;
+      letter-spacing: .38em;
+      color: var(--gold);
+      text-shadow: 0 0 18px rgba(247, 212, 136, .45);
+      animation: fadeIn 1.6s 1.45s both;
+    }
+
+    .hud {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(22px + env(safe-area-inset-bottom));
       display: flex;
-      gap: 14px;
-      flex-wrap: wrap;
       justify-content: center;
-      pointer-events: auto;
+      gap: 12px;
+      z-index: 3;
+      animation: fadeIn 1.6s 1.7s both;
     }
 
-    button {
-      border: 1px solid rgba(255, 224, 155, 0.55);
-      border-radius: 999px;
-      padding: 12px 24px;
-      color: #fff2c9;
-      background: rgba(55, 31, 76, 0.55);
+    .pill {
+      appearance: none;
+      border: 1px solid rgba(247, 212, 136, .28);
+      background: rgba(255, 255, 255, .055);
       backdrop-filter: blur(10px);
-      font-size: 15px;
-      letter-spacing: 1px;
+      -webkit-backdrop-filter: blur(10px);
+      color: rgba(255, 242, 246, .88);
+      font: inherit;
+      font-size: 12px;
+      letter-spacing: .12em;
+      padding: 10px 18px;
+      min-height: 40px;
+      border-radius: 999px;
       cursor: pointer;
-      transition: 0.25s;
-      box-shadow: 0 0 18px rgba(209, 127, 255, 0.12);
+      transition: background .25s, border-color .25s, transform .2s, box-shadow .25s;
     }
 
-    button:hover {
-      background: rgba(115, 63, 145, 0.65);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(209, 127, 255, 0.28);
+    .pill:hover {
+      background: rgba(255, 190, 215, .12);
+      border-color: rgba(247, 212, 136, .6);
+    }
+
+    .pill:active {
+      transform: scale(.95);
+    }
+
+    .pill.active {
+      border-color: rgba(247, 212, 136, .72);
+      color: #ffe9b8;
+      box-shadow: 0 0 22px rgba(247, 212, 136, .2), inset 0 0 14px rgba(247, 212, 136, .08);
+    }
+
+    .pill.playing .note {
+      display: inline-block;
+      animation: bounce .9s ease-in-out infinite;
     }
 
     .hint {
       position: fixed;
-      left: 50%;
-      bottom: 18px;
-      transform: translateX(-50%);
-      z-index: 3;
-      color: rgba(255, 255, 255, 0.48);
-      font-size: 12px;
-      letter-spacing: 2px;
-      white-space: nowrap;
+      left: 0;
+      right: 0;
+      bottom: calc(72px + env(safe-area-inset-bottom));
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: .2em;
+      color: rgba(255, 232, 240, .42);
+      pointer-events: none;
+      animation: fadeIn 1.6s 2s both, hintPulse 3.6s 3.6s ease-in-out infinite;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(18px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes titleGlow {
+      0%, 100% {
+        filter: drop-shadow(0 0 14px rgba(255, 120, 175, .45)) drop-shadow(0 0 36px rgba(255, 90, 150, .22));
+      }
+      50% {
+        filter: drop-shadow(0 0 24px rgba(255, 150, 195, .72)) drop-shadow(0 0 56px rgba(255, 90, 150, .36));
+      }
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { opacity: .38; }
+      50% { opacity: .72; }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    @media (max-width: 420px) {
+      .pill {
+        padding: 9px 14px;
+        font-size: 11px;
+      }
+
+      .hud {
+        gap: 10px;
+      }
+
+      .wish {
+        letter-spacing: .12em;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
     }
   </style>
 </head>
 <body>
-  <canvas id="heartCanvas"></canvas>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="vignette"></div>
 
-  <main class="content">
-    <div class="year">✦ 2026 · CHRISTMAS EVE ✦</div>
-    <h1 class="title">平安夜快乐</h1>
-    <div class="divider"></div>
-    <p class="wish" id="wishText">
-      愿今夜的星光与暖风<br />
-      把温柔与平安都送到你身边
-    </p >
-    <div class="english">✦ MERRY CHRISTMAS ✦</div>
+  <div class="top-badge" id="yearBadge">✦ CHRISTMAS EVE ✦</div>
 
-    <div class="buttons">
-      <button id="changeWish">✨ 换一句祝福</button>
-      <button id="musicBtn">🎵 播放音乐</button>
-    </div>
+  <main class="stage">
+    <section class="content" id="content">
+      <div class="ornament">✦ ✧ ✦</div>
+      <h1 class="title">平安夜快乐</h1>
+      <div class="divider"><span></span><i>❄</i><span></span></div>
+      <p class="wish wish-1" id="wish1">愿今夜的星光与暖风</p>
+      <p class="wish wish-2" id="wish2">把温柔与平安都送到你身边</p>
+      <p class="en">✦ MERRY CHRISTMAS ✦</p>
+    </section>
   </main>
 
-  <div class="hint">轻触屏幕，愿星光与祝福相伴</div>
+  <div class="hint" id="hint">轻触屏幕，点亮星光与旋律</div>
 
-  <!-- 可替换成你自己的音乐链接，必须是可直接访问的 MP3 地址 -->
-  <audio id="bgMusic" loop preload="none">
-    <source src="music.mp3" type="audio/mpeg" />
+  <div class="hud">
+    <button class="pill" id="wishBtn">✧ 换一句祝福</button>
+    <button class="pill" id="musicBtn">
+      <span class="note">♪</span>
+      <span id="musicLabel">播放音乐</span>
+    </button>
+  </div>
+
+  <audio id="bgm" loop preload="auto">
+    <source src="music.mp3" type="audio/mpeg">
   </audio>
 
   <script>
-    const canvas = document.getElementById("heartCanvas");
-    const ctx = canvas.getContext("2d");
-    const wishText = document.getElementById("wishText");
-    const changeBtn = document.getElementById("changeWish");
-    const musicBtn = document.getElementById("musicBtn");
-    const music = document.getElementById("bgMusic");
+    (() => {
+      'use strict';
 
-    const wishes = [
-      "愿今夜的星光与暖风<br />把温柔与平安都送到你身边",
-      "平安夜把心愿交给星光<br />愿你被这世界温柔以待",
-      "所念皆如愿，所行皆坦途<br />岁岁平安，万事胜意",
-      "愿你眼里有光，心中有暖<br />往后的每一天都平安喜乐",
-      "星光落入梦境，祝福抵达心间<br />愿你今夜好梦，明日欢喜"
-    ];
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d', { alpha: true });
+      const wish1 = document.getElementById('wish1');
+      const wish2 = document.getElementById('wish2');
+      const wishBtn = document.getElementById('wishBtn');
+      const musicBtn = document.getElementById('musicBtn');
+      const musicLabel = document.getElementById('musicLabel');
+      const bgm = document.getElementById('bgm');
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let wishIndex = 0;
+      document.getElementById('yearBadge').textContent = `✦ ${new Date().getFullYear()} · CHRISTMAS EVE ✦`;
 
-    changeBtn.addEventListener("click", () => {
-      wishIndex = (wishIndex + 1) % wishes.length;
-      wishText.style.opacity = "0";
-      wishText.style.transform = "translateY(8px)";
+      let W = 0, H = 0, dpr = 1, scaleX = 1, scaleY = 1, cx = 0, cy = 0;
+      let heartPoints = [], heartCount = 0, drifters = [], sparks = [], bursts = [], rings = [], shooters = [];
+      let pulse = 0, lastTime = 0, flowTime = 0, nextShooter = 4, combo = 0, comboTimer = 0;
+      let pointerParallaxX = 0, pointerParallaxY = 0, targetParallaxX = 0, targetParallaxY = 0;
 
-      setTimeout(() => {
-        wishText.innerHTML = wishes[wishIndex];
-        wishText.style.opacity = "1";
-        wishText.style.transform = "translateY(0)";
-      }, 260);
-    });
+      const PALETTE = ['#ffd76a', '#ffb3c6', '#ff6fa5', '#ff4f8b', '#c892ff', '#ffe8bd', '#ff9b7a'];
+      const rand = (a, b) => a + Math.random() * (b - a);
+      const pick = arr => arr[(Math.random() * arr.length) | 0];
 
-    musicBtn.addEventListener("click", () => {
-      if (music.paused) {
-        music.play().then(() => {
-          musicBtn.textContent = "⏸ 暂停音乐";
-        }).catch(() => {
-          musicBtn.textContent = "音乐加载失败";
-        });
-      } else {
-        music.pause();
-        musicBtn.textContent = "🎵 播放音乐";
+      function heartXY(t) {
+        const s = Math.sin(t);
+        return {
+          x: 16 * s * s * s,
+          y: -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) - 2.4
+        };
       }
-    });
 
-    let width, height, centerX, centerY, scale;
-    let particles = [];
-    let stars = [];
+      function buildArcTable(steps = 2400) {
+        const ts = new Float64Array(steps + 1);
+        const lens = new Float64Array(steps + 1);
+        let prev = heartXY(0), total = 0;
 
-    function resize() {
-      width = canvas.width = window.innerWidth * devicePixelRatio;
-      height = canvas.height = window.innerHeight * devicePixelRatio;
-      centerX = width / 2;
-      centerY = height * 0.48;
-      scale = Math.min(width, height) / 42 * devicePixelRatio;
-      createStars();
-      createParticles();
-    }
+        for (let i = 1; i <= steps; i++) {
+          const t = (i / steps) * Math.PI * 2;
+          const p = heartXY(t);
+          total += Math.hypot(p.x - prev.x, p.y - prev.y);
+          ts[i] = t;
+          lens[i] = total;
+          prev = p;
+        }
 
-    function createStars() {
-      stars = [];
-      const count = Math.floor(width * height / 9000);
-      for (let i = 0; i < count; i++) {
-        stars.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          r: Math.random() * 1.5 * devicePixelRatio + 0.4,
-          alpha: Math.random(),
-          speed: Math.random() * 0.015 + 0.004
-        });
+        return { ts, lens, total };
       }
-    }
 
-    function heartPoint(t) {
-      const x = 16 * Math.pow(Math.sin(t), 3);
-      const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-      return {
-        x: centerX + x * scale,
-        y: centerY + y * scale
-      };
-    }
+      const ARC = buildArcTable();
 
-    function createParticles() {
-      particles = [];
-      const count = window.innerWidth < 600 ? 180 : 280;
+      function tAtArc(fraction) {
+        const target = (((fraction % 1) + 1) % 1) * ARC.total;
+        let lo = 0, hi = ARC.lens.length - 1;
 
-      for (let i = 0; i < count; i++) {
-        const t = Math.random() * Math.PI * 2;
-        const p = heartPoint(t);
-        particles.push({
-          targetX: p.x,
-          targetY: p.y,
-          x: Math.random() * width,
-          y: Math.random() * height,
-          vx: 0,
-          vy: 0,
-          size: Math.random() * 2.2 + 1,
-          hue: Math.random() * 70 + 280,
-          alpha: Math.random() * 0.5 + 0.5,
-          phase: Math.random() * Math.PI * 2
-        });
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (ARC.lens[mid] < target) lo = mid + 1;
+          else hi = mid;
+        }
+
+        const i = Math.max(1, lo);
+        const seg = ARC.lens[i] - ARC.lens[i - 1] || 1;
+        return ARC.ts[i - 1] + (ARC.ts[i] - ARC.ts[i - 1]) * ((target - ARC.lens[i - 1]) / seg);
       }
-    }
 
-    function draw() {
-      ctx.clearRect(0, 0, width, height);
+      function makeHeartParticle(frac) {
+        return {
+          f: frac,
+          speed: rand(0.000018, 0.000052) * (Math.random() < .5 ? 1 : -1),
+          normal: rand(-3.4, 3.4),
+          size: rand(0.9, 2.35) * (Math.random() < .12 ? 1.45 : 1),
+          phase: rand(0, Math.PI * 2),
+          twinkle: rand(1.4, 4.2),
+          color: PALETTE[(Math.random() * PALETTE.length) | 0],
+          glow: Math.random() < .22
+        };
+      }
 
-      for (const star of stars) {
-        star.alpha += star.speed;
-        if (star.alpha > 1 || star.alpha < 0) star.speed *= -1;
+      function makeDrifter(fromTop = true) {
+        const isHeart = Math.random() < .42;
 
+        return {
+          x: rand(0, W),
+          y: fromTop ? rand(-H * .2, -20) : rand(0, H),
+          size: isHeart ? rand(3.5, 9) : rand(0.7, 2.1),
+          vy: isHeart ? rand(12, 34) : rand(7, 24),
+          vx: rand(-8, 8),
+          sway: rand(0, Math.PI * 2),
+          swaySpeed: rand(.5, 1.5),
+          rot: rand(-.5, .5),
+          rotSpeed: rand(-.7, .7),
+          alpha: isHeart ? rand(.16, .45) : rand(.25, .75),
+          phase: rand(0, Math.PI * 2),
+          color: pick(PALETTE),
+          isHeart
+        };
+      }
+
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const base = Math.min(W * .93 / 32, H * .80 / 29);
+        scaleX = base;
+        scaleY = base * Math.max(1, Math.min(1.35, (H * .82 / 29) / base));
+        cx = W / 2;
+        cy = H / 2;
+
+        heartCount = reduced ? 260 : (W < 600 ? 380 : 620);
+        heartPoints = Array.from({ length: heartCount }, (_, i) => makeHeartParticle(i / heartCount));
+
+        const driftCount = reduced ? 45 : (W < 600 ? 65 : 115);
+        drifters = Array.from({ length: driftCount }, () => makeDrifter(false));
+
+        sparks = Array.from({ length: reduced ? 30 : 70 }, () => ({
+          x: rand(0, W),
+          y: rand(0, H),
+          r: rand(.4, 1.5),
+          phase: rand(0, Math.PI * 2),
+          speed: rand(.8, 2.6),
+          color: pick(['#fff6e0', '#ffd76a', '#ffb7d0'])
+        }));
+
+        shooters = [
+          { f: .12, speed: .00026, len: 16, color: '#fff4d2' },
+          { f: .58, speed: .00019, len: 12, color: '#ffd6e8' },
+          { f: .84, speed: .00031, len: 10, color: '#ffe5a8' }
+        ];
+      }
+
+      function drawHeartShape(s) {
         ctx.beginPath();
-        ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 238, 190, ${star.alpha})`;
-        ctx.fill();
+        ctx.moveTo(0, .3 * s);
+        ctx.bezierCurveTo(-.9 * s, -.35 * s, -.9 * s, -1.0 * s, -.45 * s, -1.0 * s);
+        ctx.bezierCurveTo(-.15 * s, -1.0 * s, 0, -.75 * s, 0, -.55 * s);
+        ctx.bezierCurveTo(0, -.75 * s, .15 * s, -1.0 * s, .45 * s, -1.0 * s);
+        ctx.bezierCurveTo(.9 * s, -1.0 * s, .9 * s, -.35 * s, 0, .3 * s);
+        ctx.closePath();
       }
 
-      for (const p of particles) {
-        p.vx += (p.targetX - p.x) * 0.018;
-        p.vy += (p.targetY - p.y) * 0.018;
-        p.vx *= 0.9;
-        p.vy *= 0.9;
-        p.x += p.vx;
-        p.y += p.vy;
-        p.phase += 0.04;
+      function emitBurst(x, y, amount = 42) {
+        for (let i = 0; i < amount; i++) {
+          const angle = rand(0, Math.PI * 2);
+          const speed = rand(38, 230);
 
-        const glow = p.alpha + Math.sin(p.phase) * 0.18;
+          bursts.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - rand(20, 75),
+            size: rand(2.2, 7.5),
+            life: 0,
+            ttl: rand(.85, 1.8),
+            rot: rand(-.4, .4),
+            rotSpeed: rand(-2.5, 2.5),
+            color: pick(PALETTE),
+            isHeart: Math.random() < .55
+          });
+        }
 
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * devicePixelRatio, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${p.hue}, 95%, 72%, ${glow})`;
-        ctx.shadowBlur = 14 * devicePixelRatio;
-        ctx.shadowColor = `hsla(${p.hue}, 95%, 70%, 0.9)`;
-        ctx.fill();
+        rings.push({
+          x,
+          y,
+          r: 6,
+          life: 0,
+          ttl: .85,
+          color: pick(['#ffd76a', '#ff8fb1'])
+        });
+
+        if (bursts.length > 420) bursts.splice(0, bursts.length - 420);
       }
 
-      ctx.shadowBlur = 0;
-      requestAnimationFrame(draw);
-    }
+      function render(dt) {
+        flowTime += dt;
+        pulse = Math.max(0, pulse - dt * 1.35);
+        pointerParallaxX += (targetParallaxX - pointerParallaxX) * Math.min(1, dt * 3);
+        pointerParallaxY += (targetParallaxY - pointerParallaxY) * Math.min(1, dt * 3);
 
-    window.addEventListener("resize", resize);
-    resize();
-    draw();
+        if (comboTimer > 0) {
+          comboTimer -= dt;
+          if (comboTimer <= 0) combo = 0;
+        }
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.globalCompositeOperation = 'lighter';
+
+        const breath = 1 + Math.sin(flowTime * 1.1) * .022 + pulse * .045;
+        const ox = cx + pointerParallaxX;
+        const oy = cy + pointerParallaxY;
+
+        const halo = ctx.createRadialGradient(ox, oy, 0, ox, oy, Math.max(W, H) * .42);
+        halo.addColorStop(0, `rgba(180, 36, 88, ${.13 + pulse * .09})`);
+        halo.addColorStop(.45, `rgba(110, 18, 70, ${.06 + pulse * .04})`);
+        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, W, H);
+
+        for (const s of sparks) {
+          const a = (.3 + .7 * (0.5 + 0.5 * Math.sin(flowTime * s.speed + s.phase))) * s.r / 1.5;
+          ctx.globalAlpha = Math.min(1, a * .75);
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (const d of drifters) {
+          d.y += d.vy * dt;
+          d.sway += d.swaySpeed * dt;
+          d.rot += d.rotSpeed * dt;
+          d.x += (d.vx + Math.sin(d.sway) * 14) * dt;
+
+          if (d.y > H + 24 || d.x < -40 || d.x > W + 40) {
+            Object.assign(d, makeDrifter(true));
+          }
+
+          const a = d.alpha * (.72 + .28 * Math.sin(flowTime * 2 + d.phase));
+          ctx.globalAlpha = a;
+          ctx.fillStyle = d.color;
+
+          if (d.isHeart) {
+            ctx.save();
+            ctx.translate(d.x, d.y);
+            ctx.rotate(d.rot);
+            drawHeartShape(d.size);
+            ctx.fill();
+            ctx.restore();
+          } else {
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, d.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        for (const p of heartPoints) {
+          if (!reduced) p.f += p.speed * dt;
+
+          const t = tAtArc(p.f);
+          const h = heartXY(t);
+          const h2 = heartXY(t + .01);
+          const len = Math.hypot(h2.x - h.x, h2.y - h.y) || 1;
+          const nx = -(h2.y - h.y) / len;
+          const ny = (h2.x - h.x) / len;
+          const wobble = Math.sin(flowTime * 1.6 + p.phase) * 1.6 + pulse * 3.5;
+          const dist = p.normal + wobble;
+
+          const x = ox + h.x * scaleX * breath + nx * dist * breath;
+          const y = oy + h.y * scaleY * breath + ny * dist * breath;
+          const twinkle = .52 + .48 * Math.sin(flowTime * p.twinkle + p.phase);
+          const alpha = Math.min(1, (.42 + twinkle * .58) * (1 + pulse * .35));
+          const r = p.size * (1 + pulse * .22);
+
+          ctx.globalAlpha = alpha * (p.glow ? .17 : .11);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(x, y, r * 3.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (const sh of shooters) {
+          if (!reduced) sh.f += sh.speed * dt;
+
+          for (let k = 0; k < sh.len; k++) {
+            const f = sh.f - k * .0017;
+            const h = heartXY(tAtArc(f));
+            const x = ox + h.x * scaleX * breath;
+            const y = oy + h.y * scaleY * breath;
+            const fade = 1 - k / sh.len;
+
+            ctx.globalAlpha = fade * fade * (.9 + pulse * .1);
+            ctx.fillStyle = sh.color;
+            ctx.beginPath();
+            ctx.arc(x, y, (1.2 + fade * 2.8) * (1 + pulse * .2), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i];
+          b.life += dt;
+
+          if (b.life >= b.ttl) {
+            bursts.splice(i, 1);
+            continue;
+          }
+
+          b.vx *= Math.pow(.975, dt * 60);
+          b.vy = b.vy * Math.pow(.975, dt * 60) - 22 * dt;
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.rot += b.rotSpeed * dt;
+
+          const fade = 1 - b.life / b.ttl;
+          ctx.globalAlpha = fade * fade;
+          ctx.fillStyle = b.color;
+
+          if (b.isHeart) {
+            ctx.save();
+            ctx.translate(b.x, b.y);
+            ctx.rotate(b.rot);
+            drawHeartShape(b.size);
+            ctx.fill();
+            ctx.restore();
+          } else {
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.size * .55, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        for (let i = rings.length - 1; i >= 0; i--) {
+          const r = rings[i];
+          r.life += dt;
+
+          if (r.life >= r.ttl) {
+            rings.splice(i, 1);
+            continue;
+          }
+
+          const k = r.life / r.ttl;
+          ctx.globalAlpha = (1 - k) * (1 - k) * .55;
+          ctx.strokeStyle = r.color;
+          ctx.lineWidth = 1.5 * (1 - k) + .4;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.r + k * 88, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+      }
+
+      function frame(now) {
+        const dt = Math.min((now - lastTime) / 1000 || 0, .05);
+        lastTime = now;
+
+        if (!document.hidden) render(dt);
+        requestAnimationFrame(frame);
+      }
+
+      canvas.addEventListener('pointerdown', e => {
+        combo = comboTimer > 0 ? Math.min(combo + 1, 5) : 1;
+        comboTimer = 1.6;
+        pulse = Math.min(1, .55 + combo * .12);
+        emitBurst(e.clientX, e.clientY, 36 + combo * 10);
+
+        if (!musicTouched) {
+          musicTouched = true;
+          if (!musicOn) playMusic();
+        }
+      });
+
+      window.addEventListener('pointermove', e => {
+        if (W < 700) return;
+        targetParallaxX = ((e.clientX / W) - .5) * -14;
+        targetParallaxY = ((e.clientY / H) - .5) * -10;
+      });
+
+      const WISHES = [
+        ['愿今夜的星光与暖风', '把温柔与平安都送到你身边'],
+        ['愿灯火可亲，岁岁无忧', '所念皆如愿，所行皆坦途'],
+        ['愿你被这世界温柔以待', '长夜有光，平安喜乐常伴'],
+        ['把心愿轻轻挂上树梢', '等待明来时，一切都会变好'],
+        ['这一夜，万家灯火皆安', '愿所有奔赴都有温暖归处']
+      ];
+
+      let wishIndex = 0;
+
+      wishBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        wishIndex = (wishIndex + 1) % WISHES.length;
+        wish1.classList.add('switching');
+        wish2.classList.add('switching');
+
+        setTimeout(() => {
+          wish1.textContent = WISHES[wishIndex][0];
+          wish2.textContent = WISHES[wishIndex][1];
+          wish1.classList.remove('switching');
+          wish2.classList.remove('switching');
+        }, 380);
+
+        pulse = Math.min(1, pulse + .5);
+        emitBurst(W / 2, H / 2, 26);
+      });
+
+      let musicOn = false;
+      let musicTouched = false;
+
+      function setMusicUI(on) {
+        musicBtn.classList.toggle('active', on);
+        musicBtn.classList.toggle('playing', on);
+        musicLabel.textContent = on ? '暂停音乐' : '播放音乐';
+      }
+
+      function playMusic() {
+        bgm.volume = 0.9;
+        bgm.currentTime = bgm.currentTime || 0;
+
+        let p;
+        try {
+          p = bgm.play();
+        } catch (err) {
+          setMusicUI(false);
+          return;
+        }
+
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            musicOn = true;
+            setMusicUI(true);
+          }).catch(() => {
+            musicOn = false;
+            setMusicUI(false);
+          });
+        } else {
+          musicOn = true;
+          setMusicUI(true);
+        }
+      }
+
+      function pauseMusic() {
+        bgm.pause();
+        musicOn = false;
+        setMusicUI(false);
+      }
+
+      musicBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        musicTouched = true;
+
+        if (musicOn) pauseMusic();
+        else playMusic();
+      });
+
+      window.addEventListener('resize', resize);
+      document.addEventListener('visibilitychange', () => {
+        lastTime = performance.now();
+      });
+
+      resize();
+      lastTime = performance.now();
+      requestAnimationFrame(frame);
+    })();
   </script>
 </body>
 </html>
